@@ -1,0 +1,31 @@
+criterion,status,evidence
+A1,PASS,Architecture and scope documented by component
+A2,PASS,Validated provider-neutral inert proposal with scoped diff and hash checks
+A3,PASS,SQLite registry and rollback fixtures
+A4,PASS,Append-only parent lineage and externally pinnable event identity
+A5,PASS,Logically separate frozen mock evaluator contract and result verification
+A6,PASS,Deterministic multi-cell fixture projection
+A7,PASS,Pareto dominance and diversity fixtures
+A8,PARTIAL,Development stages implemented; no confirmation or sealed execution and no durable cross-run look ledger
+A9,PASS,Budget caps and matched per-seed and per-block accounting tested on fixtures
+A10,PASS,Seven-arm synthetic matched improver data model
+A11,PASS,Mock permit and disconnected governance adapter interfaces
+A12,PASS,Four-role separation tested for mock admission
+A13,PASS,Replay and expiration rejection tested on the local synthetic registry
+A14,PASS,Forged and mismatched mock receipts rejected
+A15,PASS,No candidate execution dispatch or real permit path
+A16,PASS,Frozen-design preregistration draft; no real registration claimed
+A17,PASS,Negative synthetic records and frozen predecessor findings preserved
+A18,PASS,Fixed-look test limitations and statistical rules documented and tested
+A19,PASS,Future provenance and rights contract documented; metadata fixture tested
+A20,PASS,Independent replication requirements documented
+A21,PASS,Local pytest-free unittest suite passes
+A22,PASS,Single-command offline verification passes
+A23,PASS,SHA-256 manifest and exact payload coverage verified
+A24,PASS,Disjoint workspace; predecessor snapshots rechecked
+A25,PASS,Standard library verifier and no prototype network APIs
+A26,PASS,Only synthetic fixtures evaluated; no candidate runner
+A27,PASS,Only deliberately public fixture keys supplied
+A28,PASS,No D8-PRE GitHub or other remote operations
+A29,PASS,Blocker register separates prototype from execution readiness
+A30,PARTIAL,Scope and checks reproducible offline; no independent operator verification obtained

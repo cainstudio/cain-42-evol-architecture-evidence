@@ -1,0 +1,30 @@
+{
+  "workspace": "/root/cain42-evol-d8-pre",
+  "branch": "d8pre/governed-open-ended-evolution",
+  "starting_commit": null,
+  "starting_commit_status": "unborn",
+  "starting_parent": null,
+  "starting_branches": [],
+  "starting_remotes": [],
+  "starting_status": "empty, no tracked or untracked payload",
+  "baseline_sha256_inventory": [],
+  "predecessor_readback": {
+    "D7": "8def2feb7d477d4bead04134f70f57d00c409c87",
+    "D7-R1": "f9546ab6703c1611fd894f58d189fef68fa7a5c3",
+    "D8": "229d1560d8daacb066882b37e6aed80f5e7b7595",
+    "D230": "fd016d5698b36ad704d6a4d5c28e931590156621",
+    "D231-P1": "1781509c3dc78ac76810492955af0464a261575a",
+    "D231-P2": "5aaa4e5ad47f6c7895ed6d6f9ba5941254af15db"
+  },
+  "runtime": {
+    "kernel": "Linux 7.0.0-48-generic x86_64",
+    "python": "3.14.4",
+    "git": "2.53.0"
+  },
+  "payload_inventory": "SHA256SUMS",
+  "fixture_provenance": "New synthetic test records and opaque bytes, no historical inputs",
+  "execution_enabled": false,
+  "candidate_runs": 0,
+  "remote_operations": 0,
+  "independent_verification": "NOT PERFORMED"
+}
