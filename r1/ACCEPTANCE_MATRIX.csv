@@ -1,0 +1,34 @@
+criterion,status,basis
+A1,PASS,Exact frozen commit verified with 26 hashes and 12 predecessor tests
+A2,PASS,Original branch head and clean tree rechecked without writing it
+A3,PASS,Disjoint local clone and branch directly descended from the pin
+A4,PASS,Verified code and test gaps separated from execution prerequisites
+A5,PASS,Typed versioned inert components and bounded graph representation tested
+A6,PASS,Frozen catalog and deterministic bounded composition/discovery checked
+A7,PASS,Types dependencies contradictions cycles and budgets rejected by tests
+A8,PASS,Adaptive authenticated archive fixture retains diverse specialists
+A9,PASS,Pareto and verified behavioral alias handling tested
+A10,PASS,Forged selections conflict and missing provenance blocked
+A11,PASS,Versioned improver specs and parent relationship validated
+A12,PASS,Seven-arm synthetic comparison and variance reporting exercised
+A13,PASS,Unmatched cells and modified measured cost rejected
+A14,PASS,Frozen synthetic experiment plan and complete lifecycle tested
+A15,PASS,Plan mutation signed-score substitution and forged reports rejected
+A16,PASS,Typed and structurally described transfer with pinned source
+A17,PASS,Conflicting and missing assumptions trigger controlled abstention
+A18,PASS,Durable structured failure records produce hypotheses only
+A19,PASS,Failure deletion detected with a pinned head and incomplete outcome retained
+A20,PASS,Local proposal-to-selection-to-experiment mocks validated; no operational adapters
+A21,PASS,Four-role separation validated for mock admissions
+A22,PASS,Replayed authorization and reports fail tampering tests
+A23,PASS,Deterministic reconstruction at the published local fixture identity
+A24,PASS,100 through 100000 synthetic candidates profiled without candidate execution
+A25,PASS,Opaque data only and no candidate dispatch
+A26,PASS,Offline suite and scale runner use stdlib and local data only
+A27,PASS,Inherited and other frozen predecessor checks unchanged
+A28,PASS,Only public synthetic fixture keys; no live credentials
+A29,PASS,Single command verifies hashes and runs both suites
+A30,PASS,SHA-256 inventory and checksum checks pass
+A31,PASS,Protocol and blocker register distinguish implementation and unverified work
+A32,PASS,Execution gate remains closed during all checks
+A33,PASS,No remote publication during the local engineering phase; subsequent separately authorized publication is outside that phase

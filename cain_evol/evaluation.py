@@ -1,7 +1,8 @@
 """Immutable toy score table with no candidate-controlled input or execution."""
-from dataclasses import asdict, dataclass
+from dataclasses import asdict, dataclass, field
+from types import MappingProxyType
 
-from .contracts import digest, hexhash, identifier, require, units
+from .contracts import EvaluationConfig, digest, hexhash, identifier, require, units
 from .governance import authenticate, sign
 
 METRICS = ("correctness", "generalization", "efficiency", "memory", "robustness",
@@ -50,15 +51,18 @@ class Receipt:
 class FixtureEvaluator:
     config: object
     fixtures: tuple
+    _by_source: object = field(init=False, repr=False, compare=False)
 
     def __post_init__(self):
-        require(type(self.fixtures) is tuple and all(type(f) is Fixture for f in self.fixtures)
+        require(type(self.config) is EvaluationConfig and type(self.fixtures) is tuple
+                and all(type(f) is Fixture for f in self.fixtures)
                 and len({f.source_hash for f in self.fixtures}) == len(self.fixtures), "invalid fixture snapshot")
         require(digest([asdict(f) for f in self.fixtures]) == self.config.benchmark_hash,
                 "fixture table differs from frozen benchmark")
+        object.__setattr__(self, "_by_source", MappingProxyType({f.source_hash: f for f in self.fixtures}))
 
     def result(self, permit):
-        fixture = next((f for f in self.fixtures if f.source_hash == permit.source_hash), None)
+        fixture = self._by_source.get(permit.source_hash)
         require(fixture is None or fixture.units <= permit.budget, "mock budget exceeded")
         return Receipt(permit.nonce, permit.candidate, permit.proposal_hash, permit.source_hash,
                        self.config.identity, self.config.benchmark_hash, self.config.evaluator, permit.family,

@@ -1,0 +1,25 @@
+{
+  "workspace": "/root/cain42-evol-d8-pre-r1",
+  "branch": "d8pre-r1/autonomous-evolution-hardening",
+  "parent_commit": "daa7311d4a72f081e515d5a2b3de4a02008e7484",
+  "original_workspace_modified": false,
+  "predecessor_complete_inventory": "evidence/BASELINE.json",
+  "inherited_source_edits": [
+    "cain_evol/evaluation.py",
+    "cain_evol/registry.py"
+  ],
+  "payload_inventory": "SHA256SUMS",
+  "test_sources": ["tests/test_prototype.py", "tests/test_r1.py"],
+  "synthetic_performance_receipts": {
+    "100": "evidence/scale-100.json",
+    "1000": "evidence/scale-1000.json",
+    "10000": "evidence/scale-10000.json",
+    "100000": "evidence/scale-100000.json"
+  },
+  "qualifier": "All new evidence is locally generated metadata or synthetic fixtures.",
+  "execution_enabled": false,
+  "candidate_runs": 0,
+  "remote_operations_during_engineering": 0,
+  "authorized_publication_scope": "D8-PRE and R1 prototype files, reports and synthetic evidence only",
+  "independent_verification": "NOT PERFORMED"
+}

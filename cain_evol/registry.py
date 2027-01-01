@@ -14,10 +14,9 @@ def event_hash(seq, previous, event):
     return digest({"seq": seq, "previous": previous, "event": event})
 
 
-def replay(entries, expected_head=None):
-    candidates, sources, nonces = {}, set(), set()
-    head = GENESIS
-    for index, (seq, previous, record, chain) in enumerate(entries, 1):
+def _fold(entries, state):
+    candidates, sources, nonces, head, offset = state
+    for index, (seq, previous, record, chain) in enumerate(entries, offset + 1):
         require(seq == index and previous == head and chain == event_hash(seq, previous, record),
                 "corrupt registry chain")
         head = chain
@@ -60,6 +59,12 @@ def replay(entries, expected_head=None):
             c["reproducibility"] = "SYNTHETIC_FIXTURE_ONLY"
         else:
             raise ValueError("unknown event")
+        offset = seq
+    return candidates, sources, nonces, head, offset
+
+
+def replay(entries, expected_head=None):
+    candidates, _, nonces, head, _ = _fold(entries, ({}, set(), set(), GENESIS, 0))
     require(expected_head is None or expected_head == head, "registry checkpoint mismatch")
     return candidates, nonces, head
 
@@ -75,28 +80,34 @@ class Registry:
         self.db.close()
 
     def entries(self):
-        entries = [(seq, prior, json.loads(record), chain)
-                   for seq, prior, record, chain in self.db.execute("SELECT * FROM log ORDER BY seq")]
+        entries = list(self._read_entries())
         require(all(seq == i for i, (seq, *_rest) in enumerate(entries, 1)), "registry sequence has gaps")
         return entries
 
+    def _read_entries(self):
+        for seq, prior, record, chain in self.db.execute("SELECT * FROM log ORDER BY seq"):
+            yield seq, prior, json.loads(record), chain
+
     def verify(self, expected_head=None):
-        return replay(self.entries(), expected_head)
+        return replay(self._read_entries(), expected_head)
 
     def _append(self, make):
+        return self._append_many((make,))
+
+    def _append_many(self, builders):
         self.db.execute("BEGIN IMMEDIATE")
         try:
-            entries = self.entries()
-            candidates, nonces, head = replay(entries)
-            record = make(candidates, nonces)
-            seq = len(entries) + 1
-            chain = event_hash(seq, head, record)
-            # Check canonical persisted representation before committing.
-            packed = json.dumps(record, sort_keys=True, allow_nan=False)
-            replay([*entries, (seq, head, json.loads(packed), chain)])
-            self.db.execute("INSERT INTO log VALUES (?, ?, ?, ?)", (seq, head, packed, chain))
+            state = _fold(self._read_entries(), ({}, set(), set(), GENESIS, 0))
+            for make in builders:
+                candidates, _, nonces, head, offset = state
+                record = make(candidates, nonces)
+                seq = offset + 1
+                chain = event_hash(seq, head, record)
+                packed = json.dumps(record, sort_keys=True, allow_nan=False)
+                state = _fold(((seq, head, json.loads(packed), chain),), state)
+                self.db.execute("INSERT INTO log VALUES (?, ?, ?, ?)", (seq, head, packed, chain))
             self.db.commit()
-            return chain
+            return state[3]
         except BaseException:
             self.db.rollback()
             raise
@@ -107,13 +118,32 @@ class Registry:
                                        "parent": None, "source_hash": fingerprint(opaque_bytes)})
 
     def submit(self, payload, opaque_bytes):
+        return self._append(self._proposal_event(payload, opaque_bytes))
+
+    def submit_batch(self, proposals):
+        """All-or-nothing local ingestion; same validation as submit."""
+        return self._append_many(self._proposal_event(payload, blob) for payload, blob in proposals)
+
+    @staticmethod
+    def _proposal_event(payload, opaque_bytes):
         p = Proposal.parse(payload)
         require(type(opaque_bytes) is bytes and fingerprint(opaque_bytes) == p.source_hash,
                 "candidate source mismatch")
-        return self._append(lambda *_: {"kind": "PROPOSAL", "candidate": p.candidate, "parent": p.parent,
-                                       "source_hash": p.source_hash, "proposal": p.payload()})
+        return lambda *_: {"kind": "PROPOSAL", "candidate": p.candidate, "parent": p.parent,
+                          "source_hash": p.source_hash, "proposal": p.payload()}
 
     def record_mock(self, *, permit, permit_mac, authorizer_key, receipt, receipt_mac,
+                    evaluator_key, evaluator, now, roles, opaque_bytes):
+        return self._append(self._mock_event(
+            permit=permit, permit_mac=permit_mac, authorizer_key=authorizer_key,
+            receipt=receipt, receipt_mac=receipt_mac, evaluator_key=evaluator_key,
+            evaluator=evaluator, now=now, roles=roles, opaque_bytes=opaque_bytes))
+
+    def record_mock_batch(self, admissions):
+        return self._append_many(self._mock_event(**params) for params in admissions)
+
+    @staticmethod
+    def _mock_event(*, permit, permit_mac, authorizer_key, receipt, receipt_mac,
                     evaluator_key, evaluator, now, roles, opaque_bytes):
         require(type(opaque_bytes) is bytes and hmac_keys_distinct(authorizer_key, evaluator_key),
                 "invalid synthetic trust separation or source")
@@ -130,7 +160,7 @@ class Registry:
                     "receipt_hash": receipt.identity, "signature": receipt_mac,
                     "permit": asdict(permit), "permit_signature": permit_mac, "admitted_at": now}
 
-        return self._append(make)
+        return make
 
 
 def hmac_keys_distinct(authorizer_key, evaluator_key):
